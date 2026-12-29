@@ -60,8 +60,11 @@ Or just tell Claude Code: *"Run `npx -y github:ok6416411-source/offload-mcp setu
 | Mistral | https://console.mistral.ai/api-keys | multilingual |
 | NVIDIA NIM | https://build.nvidia.com | many open models |
 | OpenRouter | https://openrouter.ai/keys | many `:free` models |
+| FreeAI | https://www.freeai.com/settings/api | chat and coding |
 
 More keys = more free capacity and better fallback. Free-tier limits are set by each provider and change over time.
+
+To use FreeAI, set `OFFLOAD_FREEAI_API_KEY` in the MCP server's environment. The generic `FREEAI_API_KEY` variable alone does not enable this provider. FreeAI comes last in the default fallback order. It uses `auto/chat:free` by default. Set `OFFLOAD_FREEAI_MODEL=auto/coding:free` for code. Requests go directly to FreeAI and the `cloud` command skips this key. Check the [data policy](https://www.freeai.com/privacy) before offloading files. Some model providers may train on the input.
 
 ### 2. Add to Claude Desktop
 Open *Settings → Developer → Edit Config* (`claude_desktop_config.json`):

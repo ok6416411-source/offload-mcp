@@ -70,6 +70,17 @@ export const PROVIDERS = [
     signup: "https://openrouter.ai/keys",
     strengths: ["variety"],
   },
+  {
+    id: "freeai",
+    name: "FreeAI",
+    baseUrl: "https://www.freeai.com/api/v1",
+    keyEnv: "OFFLOAD_FREEAI_API_KEY",
+    model: "auto/chat:free",
+    signup: "https://www.freeai.com/settings/api",
+    strengths: ["chat", "code"],
+    noDiscovery: true, // Auto routes already select an available model per request.
+    skipCloudSync: true, // Offload Cloud has a separate provider registry.
+  },
 ];
 
 export function activeProviders(env = process.env) {
