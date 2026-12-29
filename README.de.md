@@ -29,8 +29,11 @@ Falls noch nicht vorhanden: https://nodejs.org (LTS-Version).
 | Mistral | https://console.mistral.ai/api-keys |
 | NVIDIA NIM | https://build.nvidia.com |
 | OpenRouter | https://openrouter.ai/keys |
+| FreeAI | https://www.freeai.com/settings/api |
 
 Je mehr Keys, desto mehr Gratis-Kapazität. Ist ein Anbieter am Limit, übernimmt automatisch der nächste.
+
+Mit `OFFLOAD_FREEAI_API_KEY` in der Umgebung des MCP-Servers kommt `freeai` ans Ende der Anbieterliste. Die allgemeine Variable `FREEAI_API_KEY` allein aktiviert den Anbieter nicht. Standardmäßig nutzt es `auto/chat:free`. Für Code kannst du `OFFLOAD_FREEAI_MODEL=auto/coding:free` setzen. Anfragen gehen direkt an FreeAI. Der Befehl `cloud` überspringt diesen Key. Lies vor dem Senden von Dateien die [Datenschutzhinweise](https://www.freeai.com/privacy). Manche Modellanbieter nutzen Eingaben für das Training.
 
 ### 3. In Claude Desktop eintragen
 *Einstellungen → Entwickler → Konfiguration bearbeiten* öffnet `claude_desktop_config.json`. Dort einfügen:

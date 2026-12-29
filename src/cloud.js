@@ -34,7 +34,7 @@ export function collectLocalKeys(cfg, env = process.env) {
   const fromCfg = cfg?.mcpServers?.offload?.env || {};
   const out = {};
   for (const p of PROVIDERS) {
-    if (p.id === "cloud") continue;
+    if (p.id === "cloud" || p.skipCloudSync) continue;
     const v = fromCfg[p.keyEnv] || env[p.keyEnv];
     if (v) out[p.id] = v;
   }

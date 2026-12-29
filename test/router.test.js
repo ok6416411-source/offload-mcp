@@ -57,3 +57,39 @@ test("openrouter only picks :free models", async () => {
   const { pickModel } = await import("../src/models.js");
   assert.equal(pickModel(["meta-llama/llama-3.3-70b-instruct", "qwen/qwen3-235b-a22b:free"], "openrouter"), "qwen/qwen3-235b-a22b:free");
 });
+
+test("FreeAI is last by default and uses its own key for the selected Auto route", async () => {
+  assert.deepEqual(activeProviders({ FREEAI_API_KEY: "another-client" }), []);
+  const env = { OFFLOAD_FREEAI_API_KEY: "freeai-test", OPENROUTER_API_KEY: "other-test" };
+  assert.deepEqual(activeProviders(env).map((p) => p.id), ["openrouter", "freeai"]);
+  const calls = [];
+  const fetch = async (url, opts) => {
+    calls.push([url, opts.headers.authorization, JSON.parse(opts.body).model]);
+    return ok("done");
+  };
+  const task = { prompt: "x", provider: "freeai" };
+  const result = await complete(task, { env, fetch });
+  assert.equal(result.text, "done");
+  await complete(task, { env: { ...env, OFFLOAD_FREEAI_MODEL: "auto/coding:free" }, fetch });
+  assert.deepEqual(calls, [
+    ["https://www.freeai.com/api/v1/chat/completions", "Bearer freeai-test", "auto/chat:free"],
+    ["https://www.freeai.com/api/v1/chat/completions", "Bearer freeai-test", "auto/coding:free"],
+  ]);
+});
+
+test("FreeAI does not replace a stable Auto route after a model error", async () => {
+  const calls = [];
+  const fetch = async (url) => {
+    calls.push(url);
+    return { ok: false, status: 404, text: async () => "model unavailable" };
+  };
+  await assert.rejects(complete({ prompt: "x" }, { env: { OFFLOAD_FREEAI_API_KEY: "test" }, fetch }), /model unavailable/);
+  assert.deepEqual(calls, ["https://www.freeai.com/api/v1/chat/completions"]);
+});
+
+test("Offload Cloud sync skips FreeAI keys from the config and environment", async () => {
+  const { collectLocalKeys } = await import("../src/cloud.js");
+  const cfg = { mcpServers: { offload: { env: { OFFLOAD_FREEAI_API_KEY: "config-test", GROQ_API_KEY: "groq-test" } } } };
+  assert.deepEqual(collectLocalKeys(cfg, {}), { groq: "groq-test" });
+  assert.deepEqual(collectLocalKeys({}, { OFFLOAD_FREEAI_API_KEY: "env-test" }), {});
+});
